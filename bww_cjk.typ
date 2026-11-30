@@ -243,8 +243,8 @@ Blindly transfering a font design to a different CJK language usually will not r
 The design choices are context-dependent:
 
 - Vertical or horizontal writing#footnote[Taiwan and Japan uses vertical writing in publications, although web content is almost exclusively horizontal.]
-- Different density between Traditional and Simplified Chinese
 - Print use or screen display use
+- Different density between Traditional and Simplified Chinese
 - For Traditional Chinese, follow the Taiwanese government standard strictly, or use styles more common in public use#footnote[The government standard glyphs are controversial, and hardly followed outside textbooks. ]
 - ...
 
