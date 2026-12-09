@@ -13,7 +13,7 @@
   size: 20pt,
 )
 #show raw: set text(font: "FiraCode Nerd Font Mono")
-#show raw.where(block: true): set text(size: 13pt)
+#show raw.where(block: true): set text(size: 14pt)
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
@@ -98,8 +98,54 @@
 
 Ray is integrated with almost all the Python ML/AI stack:
 
-- *Ray Data*: distributed data processing, with _streaming execution_
-- *Ray Train*: ML training; *Ray Tune*: hyperparameter tuning; *Ray Serve*: model serving
-- *LLMs*: integrated with vLLM. Batch inference using _Ray Data_, or online serving using _Ray serve_.
+#align(center)[
+  #image("imgs/raycluster/ray_libraries.png", width: 700pt)
+]
 
-#image("imgs/raycluster/ray_libraries.png", width: 500pt)
+== Ray and LLMs
+
+#slide(composer: (1fr, 1fr))[
+  Ray is integrated with *vLLM* (and SGLang):
+
+  - Run offline inference using _Ray Data_
+  - Serve models as OpenAI endpoint using _Ray Serve_
+][
+  #codly.new(
+    ```py
+    config = vLLMEngineProcessorConfig(
+        model_source="Qwen/Qwen3.5-0.8B",
+        engine_kwargs={
+            "enable_chunked_prefill": True,
+            "max_num_batched_tokens": 4096,
+            "max_model_len": 16384,
+        },
+        concurrency=10,
+        batch_size=64,
+    )
+    ```
+  )
+]
+
+= On the heap
+
+== The RayCluster on Heap
+
+Setup:
+- It has 8 CPU workers and 4 GPU workers. Workers autoscale.
+- A shared NFS volume in `/data` to persist data across jobs.
+- All recursers can submit jobs using the *Ray Jobs CLI/SDK* after running port forward using `kubectl`.
+- Not for online model serving (Ray Serve)! Those should go into dedicated k8s apps with priority considerations.
+
+#pause
+Issues:
+- The GPUs are from 2017. Standard `torch` and `vLLM` does not work. (I have a hacky way to run them!)
+- Host processes that use the GPU will lead to resource contention (crashes, etc.).
+
+== Please help out!
+
+- Check out the documentation on the *Heap wiki*, and the *RayCluster on Heap* Zulip thread
+- Try using it for your work!
+- Help us migrate existing GPU workload to k8s
+- *Support us to get new GPUs!*
+
+== Demo: Let's check on the job
